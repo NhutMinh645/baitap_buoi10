@@ -1,0 +1,96 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  userId   Int     @id @default(autoincrement()) @map("userId")
+  fullName String  @map("fullName")
+  email    String  @unique @map("email")
+  password String  @map("password")
+
+  orders Order[]
+  likes  LikeRes []
+  rates  RateRes []
+
+  @@map("Users")
+}
+
+model FoodType {
+  typeId   Int    @id @default(autoincrement()) @map("typeId")
+  typeName String @map("typeName") @unique
+  foods    Food[]
+  @@map("FoodTypes")
+}
+
+model Food {
+  foodId   Int      @id @default(autoincrement()) @map("foodId")
+  foodName String   @map("foodName")
+  image    String?  @map("image")
+  price    Float    @map("price")
+  desc     String?  @map("desc")
+  typeId   Int      @map("typeId")
+
+  type     FoodType @relation(fields: [typeId], references: [typeId])
+  orders   Order[]
+
+  @@map("Foods")
+}
+
+model Restaurant {
+  resId   Int     @id @default(autoincrement()) @map("resId")
+  resName String  @map("resName")
+  image   String? @map("image")
+  desc    String? @map("desc")
+
+  likes LikeRes[]
+  rates RateRes[]
+
+  @@map("Restaurants")
+}
+
+model Order {
+  orderId  Int     @id @default(autoincrement())
+  userId   Int     @map("userId")
+  foodId   Int     @map("foodId")
+  amount   Int     @map("amount")
+  code     String  @map("code")
+  arrSubId String? @map("arrSubId")
+
+  user User @relation(fields: [userId], references: [userId])
+  food Food @relation(fields: [foodId], references: [foodId])
+
+  @@map("Orders")
+}
+
+model LikeRes {
+  id       Int        @id @default(autoincrement())
+  userId   Int        @map("userId")
+  resId    Int        @map("resId")
+  dateLike DateTime   @map("dateLike") @default(now())
+
+  user User        @relation(fields: [userId], references: [userId])
+  res  Restaurant  @relation(fields: [resId], references: [resId])
+
+  @@unique([userId, resId])
+  @@map("LikeRes")
+}
+
+model RateRes {
+  id       Int       @id @default(autoincrement())
+  userId   Int       @map("userId")
+  resId    Int       @map("resId")
+  amount   Int       @map("amount")
+  dateRate DateTime  @map("dateRate") @default(now())
+
+  user User        @relation(fields: [userId], references: [userId])
+  res  Restaurant  @relation(fields: [resId], references: [resId])
+
+  @@unique([userId, resId])
+  @@map("RateRes")
+}
